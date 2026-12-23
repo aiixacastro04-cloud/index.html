@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Una sorpresa para Benja | Misión Xeneize</title>
+
+  <!-- Google Fonts: Oswald (épica) + Inter (legible) con fallbacks elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================
+       VARIABLES & RESET
+    ========================= */
+    :root {
+      --blue-deep: #001129;
+      --blue-night: #001838;
+      --blue-mid: #002D62;
+      --blue-boca: #003DA5;
+      --gold: #F5B800;
+      --gold-bright: #FFD700;
+      --gold-soft: rgba(245, 184, 0, 0.25);
+      --white: #FFFFFF;
+      --text-muted: #B8C7DC;
+      --danger: #FF5C5C;
+      --success: #2EE59D;
+      --glass-bg: rgba(0, 24, 56, 0.72);
+      --glass-border: rgba(245, 184, 0, 0.35);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --font-display: 'Oswald', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #02050a;
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* =========================
+       CONTENEDOR PRINCIPAL (MOBILE-FIRST)
+    ========================= */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(0, 61, 165, 0.55) 0%, transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(245, 184, 0, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, var(--blue-deep) 0%, var(--blue-night) 55%, #000b1a 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* En escritorio, aspecto elegante de app móvil centrada */
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(circle at 50% 20%, rgba(0, 61, 165, 0.25), #010409 70%);
+      }
+      .app-shell {
+        max-width: 440px;
+        min-height: min(860px, 94dvh);
+        height: min(860px, 94dvh);
+        border-radius: 32px;
+        border: 1px solid rgba(245, 184, 0, 0.22);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 61, 165, 0.25);
+      }
+    }
+
+    /* Sutil textura de estadio / líneas de césped */
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 28px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(245, 184, 0, 0.012) 0px,
+          rgba(245, 184, 0, 0.012) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Canvas de partículas doradas flotantes */
+    #particles-canvas, #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #particles-canvas { z-index: 1; opacity: 0.7; }
+    #confetti-canvas { z-index: 40; }
+
+    /* =========================
+       BOTÓN DE SONIDO
+    ========================= */
+    .sound-toggle {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 184, 0, 0.35);
+      background: rgba(0, 18, 42, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .sound-toggle:active { transform: scale(0.92); }
+    .sound-toggle.muted {
+      color: #6c82a3;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================
+       PANTALLAS & TRANSICIONES
+    ========================= */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.55s;
+      overflow-y: auto;
+    }
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =========================
+       COMPONENTES COMUNES
+    ========================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 184, 0, 0.12);
+      border: 1px solid rgba(245, 184, 0, 0.4);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .title-epic {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 8.5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.08;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.5px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .subtitle {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 340px;
+      margin-top: 12px;
+    }
+
+    .btn-gold {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 310px;
+      padding: 16px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #FFD700 0%, #F5B800 55%, #D99B00 100%);
+      color: #001430;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(245, 184, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.2s infinite;
+    }
+    .btn-gold:active {
+      transform: scale(0.96);
+      box-shadow: 0 5px 16px rgba(245, 184, 0, 0.3);
+    }
+
+    @keyframes shimmer {
+      0%, 60% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    /* =========================
+       PANTALLA 1: BIENVENIDA
+    ========================= */
+    .emblem-wrap {
+      width: 112px;
+      height: 128px;
+      margin-bottom: 22px;
+      filter: drop-shadow(0 12px 26px rgba(245, 184, 0, 0.28));
+      animation: floatY 4.2s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .welcome-actions {
+      margin-top: 34px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* =========================
+       PANTALLA 2: JUEGO (PREGUNTAS + PISTAS)
+    ========================= */
+    #screen-quiz {
+      justify-content: flex-start;
+      padding-top: 72px;
+      padding-bottom: 28px;
+    }
+
+    .progress-header {
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 20px;
+    }
+
+    .locks-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .lock-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #7c93b5;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.4s ease;
+    }
+    .lock-pill.unlocked {
+      background: rgba(245, 184, 0, 0.16);
+      border-color: rgba(245, 184, 0, 0.65);
+      color: var(--gold-bright);
+      box-shadow: 0 0 16px rgba(245, 184, 0, 0.2);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-boca), var(--gold), var(--gold-bright));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-glass {
+      width: 100%;
+      max-width: 360px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .question-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-size: 23px;
+      line-height: 1.22;
+      color: var(--white);
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 45, 98, 0.42);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .option-btn:hover {
+      background: rgba(0, 61, 165, 0.55);
+      border-color: rgba(245, 184, 0, 0.45);
+    }
+    .option-btn:active { transform: scale(0.98); }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--gold-bright);
+    }
+
+    .option-btn.wrong {
+      background: rgba(255, 92, 92, 0.18);
+      border-color: var(--danger);
+      animation: shake 0.42s ease;
+    }
+    .option-btn.correct {
+      background: rgba(46, 229, 157, 0.18);
+      border-color: var(--success);
+    }
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #001820;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .feedback-msg {
+      min-height: 24px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      color: #ffb3b3;
+      transition: opacity 0.25s ease;
+    }
+    .feedback-msg.ok { color: var(--success); }
+
+    /* Tarjeta de Pista desbloqueada */
+    .clue-card {
+      display: none;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 360px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(245, 184, 0, 0.2), rgba(0, 45, 98, 0.72));
+      border: 1px solid rgba(255, 215, 0, 0.65);
+      box-shadow: 0 12px 32px rgba(245, 184, 0, 0.18);
+      text-align: center;
+      transform-origin: center;
+    }
+    .clue-card.show {
+      display: block;
+      animation: flipReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flipReveal {
+      0% { opacity: 0; transform: perspective(600px) rotateX(-25deg) scale(0.92); }
+      100% { opacity: 1; transform: perspective(600px) rotateX(0deg) scale(1); }
+    }
+
+    .clue-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .clue-text {
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--white);
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    /* =========================
+       PANTALLA 3: ÚLTIMA PRUEBA
+    ========================= */
+    #screen-final-test {
+      justify-content: flex-start;
+      padding-top: 72px;
+      padding-bottom: 28px;
+    }
+    .final-test-header {
+      text-align: center;
+      margin-bottom: 18px;
+      max-width: 350px;
+    }
+    .final-test-header h2 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.18;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-shadow: 0 4px 18px rgba(245, 184, 0, 0.25);
+    }
+
+    /* =========================
+       PANTALLA 4: LA GRAN REVELACIÓN
+    ========================= */
+    #screen-reveal {
+      background: #02050a;
+      padding: 20px 18px;
+      justify-content: space-between;
+      transition: background 1.8s ease;
+    }
+    #screen-reveal.lights-on {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(245, 184, 0, 0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 60%, rgba(0, 61, 165, 0.55) 0%, transparent 70%),
+        linear-gradient(180deg, #001029 0%, #001f4d 50%, #000a18 100%);
+    }
+
+    /* Escenario del estadio */
+    .stadium-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Haces de luz volumétricos */
+    .light-beam {
+      position: absolute;
+      top: 10%;
+      width: 160px;
+      height: 360px;
+      background: linear-gradient(180deg, rgba(255, 244, 190, 0.55) 0%, rgba(255, 215, 0, 0.16) 45%, transparent 100%);
+      filter: blur(8px);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform-origin: top center;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+    .beam-1 { left: -20px; transform: rotate(-28deg); }
+    .beam-2 { left: 16%; transform: rotate(-12deg); }
+    .beam-3 { right: 16%; transform: rotate(12deg); }
+    .beam-4 { right: -20px; transform: rotate(28deg); }
+
+    .beam-1.on, .beam-2.on, .beam-3.on, .beam-4.on {
+      opacity: 0.9;
+    }
+
+    .stadium-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.9));
+      transition: filter 1.4s ease;
+    }
+    #screen-reveal.lights-on .stadium-svg {
+      filter: drop-shadow(0 0 28px rgba(0, 90, 220, 0.55)) drop-shadow(0 0 18px rgba(245, 184, 0, 0.35));
+    }
+
+    /* Partes del SVG que se encienden progresivamente */
+    .svg-lamp {
+      fill: #1b222e;
+      transition: fill 0.45s ease, filter 0.45s ease;
+    }
+    .svg-lamp.on {
+      fill: #FFF7C2;
+      filter: drop-shadow(0 0 10px #FFD700) drop-shadow(0 0 18px #FFFFFF);
+    }
+
+    .svg-tier {
+      fill: #070d16;
+      stroke: #131d2e;
+      transition: fill 1.2s ease, stroke 1.2s ease;
+    }
+    #screen-reveal.lights-on .tier-blue {
+      fill: #003380;
+      stroke: #0052cc;
+    }
+    #screen-reveal.lights-on .tier-gold {
+      fill: #d9a000;
+      stroke: #ffd700;
+    }
+    #screen-reveal.lights-on .svg-pitch {
+      fill: #0e4f30;
+    }
+
+    /* Controles antes de encender las luces */
+    .pre-reveal-ui {
+      position: relative;
+      z-index: 15;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .pre-reveal-ui.hide {
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      pointer-events: none;
+      position: absolute;
+    }
+    .penumbra-text {
+      font-size: 15px;
+      color: rgba(200, 214, 235, 0.7);
+      letter-spacing: 0.3px;
+    }
+    .btn-lights {
+      animation: pulseGlow 2.2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(245, 184, 0, 0.4), 0 0 40px rgba(245, 184, 0, 0.15); transform: scale(1); }
+      50% { box-shadow: 0 0 32px rgba(255, 215, 0, 0.75), 0 0 65px rgba(245, 184, 0, 0.35); transform: scale(1.03); }
+    }
+
+    /* Tarjeta final de revelación */
+    .reveal-card {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 365px;
+      background: rgba(0, 18, 44, 0.78);
+      border: 1.5px solid rgba(255, 215, 0, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(245, 184, 0, 0.22);
+      opacity: 0;
+      transform: translateY(34px) scale(0.96);
+      pointer-events: none;
+      display: none;
+      margin-bottom: 12px;
+    }
+    .reveal-card.show {
+      display: block;
+      animation: fadeUpCard 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: auto;
+    }
+    @keyframes fadeUpCard {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reveal-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 6.5vw, 2.05rem);
+      line-height: 1.1;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFE680 45%, #F5B800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .reveal-message {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: #EAF1FA;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .btn-restart {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-restart:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Partículas doradas de fondo y confeti final -->
+    <canvas id="particles-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Botón discreto de sonido -->
+    <button class="sound-toggle" id="sound-toggle" aria-label="Activar o desactivar sonido" title="Sonido">
+      <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+
+    <!-- =====================================
+         PANTALLA 1: BIENVENIDA
+    ====================================== -->
+    <section class="screen active" id="screen-welcome">
+      <div class="badge">MISIÓN XENEIZE • EXCLUSIVO PARA BENJA</div>
+
+      <!-- Escudo minimalista estilizado SVG (sin copyright exacto) -->
+      <div class="emblem-wrap" aria-hidden="true">
+        <svg viewBox="0 0 120 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="shieldGold" x1="0" y1="0" x2="120" y2="138" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFE680"/>
+              <stop offset="0.5" stop-color="#F5B800"/>
+              <stop offset="1" stop-color="#C98A00"/>
+            </linearGradient>
+            <linearGradient id="shieldBlue" x1="60" y1="6" x2="60" y2="130" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#003DA5"/>
+              <stop offset="1" stop-color="#001B44"/>
+            </linearGradient>
+          </defs>
+          <!-- Borde exterior dorado -->
+          <path d="M60 4L112 22V66C112 98 87 120 60 134C33 120 8 98 8 66V22L60 4Z" fill="url(#shieldGold)"/>
+          <!-- Interior azul -->
+          <path d="M60 11L105 27V65C105 93 83 113 60 126C37 113 15 93 15 65V27L60 11Z" fill="url(#shieldBlue)"/>
+          <!-- Franja dorada central -->
+          <rect x="15" y="54" width="90" height="24" fill="url(#shieldGold)"/>
+          <!-- Estrellas evocadoras -->
+          <g fill="#FFD700">
+            <polygon points="40,34 42,40 48,40 43,44 45,50 40,46 35,50 37,44 32,40 38,40"/>
+            <polygon points="60,26 62,32 68,32 63,36 65,42 60,38 55,42 57,36 52,32 58,32"/>
+            <polygon points="80,34 82,40 88,40 83,44 85,50 80,46 75,50 77,44 72,40 78,40"/>
+          </g>
+          <!-- Inicial B estilizada -->
+          <text x="60" y="72.5" text-anchor="middle" fill="#001838" font-family="Oswald, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">BENJA</text>
+          <!-- Estrellas inferiores -->
+          <g fill="#FFD700" opacity="0.9">
+            <circle cx="44" cy="94" r="3"/>
+            <circle cx="60" cy="100" r="3.5"/>
+            <circle cx="76" cy="94" r="3"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="title-epic">Benja, tenemos algo pendiente…</h1>
+      <p class="subtitle">Pero antes de descubrirlo, vas a tener que demostrar cuánto sabés.</p>
+
+      <div class="welcome-actions">
+        <button class="btn-gold" id="btn-start">
+          <span>COMENZAR DESAFÍO</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 2: JUEGO DE 3 PREGUNTAS
+    ====================================== -->
+    <section class="screen" id="screen-quiz">
+      <div class="progress-header">
+        <div class="locks-row">
+          <div class="lock-pill" id="lock-0"><span>🔒</span> Pista 1</div>
+          <div class="lock-pill" id="lock-1"><span>🔒</span> Pista 2</div>
+          <div class="lock-pill" id="lock-2"><span>🔒</span> Pista 3</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card-glass" id="quiz-card">
+        <div class="question-meta" id="question-meta">PREGUNTA 1 DE 3</div>
+        <h2 class="question-text" id="question-text"></h2>
+        <div class="options-list" id="options-list"></div>
+        <div class="feedback-msg" id="quiz-feedback"></div>
+      </div>
+
+      <div class="clue-card" id="clue-card">
+        <div class="clue-label">🔓 Pista desbloqueada</div>
+        <p class="clue-text" id="clue-text"></p>
+        <button class="btn-gold" id="btn-next-question" style="padding:14px 20px; font-size:16px;">
+          Siguiente pregunta
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 3: ÚLTIMA PRUEBA
+    ====================================== -->
+    <section class="screen" id="screen-final-test">
+      <div class="badge">ÚLTIMA PRUEBA</div>
+      <div class="final-test-header">
+        <h2>Bueno, Benja… Llegó el momento de demostrar qué tan Xeneize sos. Esta es la última prueba.</h2>
+      </div>
+
+      <div class="card-glass">
+        <div class="question-meta">DESAFÍO FINAL</div>
+        <h3 class="question-text">¿Por qué se dice que La Bombonera no tiembla?</h3>
+        <div class="options-list" id="final-options-list"></div>
+        <div class="feedback-msg" id="final-feedback"></div>
+      </div>
+
+      <div class="clue-card" id="final-success-card">
+        <div class="clue-label">💙💛 ¡Verificado!</div>
+        <p class="clue-text">¡Sos un verdadero Xeneize! Estás listo para la sorpresa...</p>
+        <button class="btn-gold" id="btn-go-reveal" style="padding:14px 20px; font-size:16px;">
+          IR AL FINAL
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================
+         PANTALLA 4: LA GRAN REVELACIÓN
+    ====================================== -->
+    <section class="screen" id="screen-reveal">
+      <div class="stadium-stage">
+        <!-- Haces de luz volumétricos -->
+        <div class="light-beam beam-1" id="beam-1"></div>
+        <div class="light-beam beam-2" id="beam-2"></div>
+        <div class="light-beam beam-3" id="beam-3"></div>
+        <div class="light-beam beam-4" id="beam-4"></div>
+
+        <!-- SVG detallado de tribuna vertical de 3 bandejas + torres de iluminación -->
+        <svg class="stadium-svg" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Silueta de La Bombonera">
+          <!-- Torres de iluminación -->
+          <rect x="48" y="34" width="6" height="82" fill="#0d1522"/>
+          <rect x="128" y="22" width="6" height="72" fill="#0d1522"/>
+          <rect x="266" y="22" width="6" height="72" fill="#0d1522"/>
+          <rect x="346" y="34" width="6" height="82" fill="#0d1522"/>
+
+          <!-- Cabezales de reflectores -->
+          <rect class="svg-lamp" id="lamp-1" x="34" y="22" width="34" height="14" rx="3"/>
+          <rect class="svg-lamp" id="lamp-2" x="114" y="10" width="34" height="14" rx="3"/>
+          <rect class="svg-lamp" id="lamp-3" x="252" y="10" width="34" height="14" rx="3"/>
+          <rect class="svg-lamp" id="lamp-4" x="332" y="22" width="34" height="14" rx="3"/>
+
+          <!-- Techo / visera superior -->
+          <path class="svg-tier tier-blue" d="M22 92H378L364 78H36L22 92Z"/>
+
+          <!-- Tercera bandeja (superior) -->
+          <rect class="svg-tier tier-blue" x="28" y="94" width="344" height="32" rx="2"/>
+          <!-- Palcos / líneas de butacas -->
+          <line x1="36" y1="104" x2="364" y2="104" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="6 4"/>
+          <line x1="36" y1="116" x2="364" y2="116" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="6 4"/>
+
+          <!-- Segunda bandeja (franja oro) -->
+          <rect class="svg-tier tier-gold" x="20" y="128" width="360" height="36" rx="2"/>
+          <line x1="30" y1="140" x2="370" y2="140" stroke="rgba(0,24,56,0.22)" stroke-width="2" stroke-dasharray="7 4"/>
+          <line x1="30" y1="152" x2="370" y2="152" stroke="rgba(0,24,56,0.22)" stroke-width="2" stroke-dasharray="7 4"/>
+
+          <!-- Primera bandeja (inferior) -->
+          <rect class="svg-tier tier-blue" x="14" y="166" width="372" height="38" rx="2"/>
+          <line x1="24" y1="178" x2="376" y2="178" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="24" y1="192" x2="376" y2="192" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="5 4"/>
+
+          <!-- Césped / campo de juego -->
+          <polygon class="svg-pitch" points="0,206 400,206 382,256 18,256" fill="#040b08"/>
+          <line x1="200" y1="206" x2="200" y2="256" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+          <ellipse cx="200" cy="230" rx="34" ry="12" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- UI inicial en oscuridad -->
+      <div class="pre-reveal-ui" id="pre-reveal-ui">
+        <p class="penumbra-text">Todo listo, Benja. Falta un último paso…</p>
+        <button class="btn-gold btn-lights" id="btn-turn-on-lights">
+          <span>ENCENDER LAS LUCES</span>
+        </button>
+      </div>
+
+      <!-- Tarjeta final de revelación -->
+      <div class="reveal-card" id="reveal-card">
+        <h2 class="reveal-title">¡NOS VAMOS A CONOCER LA BOMBONERA!</h2>
+        <div class="reveal-message">
+          <p>Vos y yo, Benja. Vamos a conocer ese templo, recorrerlo y guardar un recuerdo de esos que no se compran.</p>
+          <p>La fecha la coordinamos entre los dos. Prepará la camiseta, la garganta y las ganas.</p>
+          <p>La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂💙💛</p>
+        </div>
+        <button class="btn-restart" id="btn-restart">Volver a vivirlo</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================
+       DATOS DEL JUEGO
+    ========================= */
+    const QUESTIONS = [
+      {
+        question: "¿Cuáles son los colores de Boca Juniors?",
+        options: ["Azul y blanco", "Azul y oro", "Rojo y negro", "Celeste y blanco"],
+        correctIndex: 1,
+        clue: "Pista 1: Vas a necesitar la camiseta puesta para esto…"
+      },
+      {
+        question: "¿En qué barrio de Buenos Aires está su estadio?",
+        options: ["Palermo", "Caballito", "La Boca", "Belgrano"],
+        correctIndex: 2,
+        clue: "Pista 2: Prepará las zapatillas, porque nos vamos de viaje a ese mítico barrio."
+      },
+      {
+        question: "¿Cómo se conoce popularmente al estadio de Boca?",
+        options: ["El Monumental", "El Cilindro", "El Palacio", "La Bombonera"],
+        correctIndex: 3,
+        clue: "Pista 3: Dicen que no tiembla… late. Y lo vamos a comprobar en persona."
+      }
+    ];
+
+    const FINAL_QUESTION = {
+      options: [
+        "Porque tiene amortiguadores hidráulicos",
+        "Porque late con su gente",
+        "Porque el viento del Riachuelo la sostiene",
+        "Porque se construyó sobre arena"
+      ],
+      correctIndex: 1,
+      wrongMessages: [
+        "¡Casi! Esa es teoría de hincha rival, probá de nuevo 😄",
+        "Mmm... ¿seguro? Pensá en el corazón azul y oro 😉",
+        "¡No te rindas, Benja! Intentá otra vez 💙💛"
+      ]
+    };
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    /* =========================
+       ESTADO & ELEMENTOS DOM
+    ========================= */
+    let currentQuestion = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const screens = {
+      welcome: document.getElementById("screen-welcome"),
+      quiz: document.getElementById("screen-quiz"),
+      finalTest: document.getElementById("screen-final-test"),
+      reveal: document.getElementById("screen-reveal")
+    };
+
+    function showScreen(target) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    /* =========================
+       AUDIO SINTÉTICO (WEB AUDIO API)
+    ========================= */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, "triangle", 0.25, 0.09, 0);
+      playTone(659.25, "triangle", 0.35, 0.09, 0.1);
+    }
+
+    function sfxWrong() {
+      playTone(190, "sawtooth", 0.22, 0.06, 0);
+      playTone(165, "sawtooth", 0.26, 0.05, 0.09);
+    }
+
+    function sfxLightSwitch() {
+      playTone(110, "sine", 0.25, 0.07, 0);
+      playTone(220, "triangle", 0.18, 0.05, 0.04);
+    }
+
+    function sfxEpicChord() {
+      const notes = [130.81, 196.0, 261.63, 329.63, 392.0, 523.25];
+      notes.forEach((n, i) => {
+        playTone(n, "triangle", 2.4, 0.06, i * 0.08);
+      });
+    }
+
+    const soundToggle = document.getElementById("sound-toggle");
+    const iconOn = document.getElementById("icon-sound-on");
+    const iconOff = document.getElementById("icon-sound-off");
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.classList.toggle("muted", !soundEnabled);
+      iconOn.style.display = soundEnabled ? "block" : "none";
+      iconOff.style.display = soundEnabled ? "none" : "block";
+      if (soundEnabled) playTone(587.33, "sine", 0.15, 0.05);
+    });
+
+    /* =========================
+       LÓGICA DEL QUIZ (3 PREGUNTAS)
+    ========================= */
+    const questionMeta = document.getElementById("question-meta");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+    const quizFeedback = document.getElementById("quiz-feedback");
+    const clueCard = document.getElementById("clue-card");
+    const clueText = document.getElementById("clue-text");
+    const progressFill = document.getElementById("progress-fill");
+    const btnNext = document.getElementById("btn-next-question");
+
+    function renderQuestion(index) {
+      const q = QUESTIONS[index];
+      questionMeta.textContent = `PREGUNTA ${index + 1} DE 3`;
+      questionText.textContent = q.question;
+      quizFeedback.textContent = "";
+      quizFeedback.className = "feedback-msg";
+      clueCard.classList.remove("show");
+      optionsList.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleQuizAnswer(btn, i, q));
+        optionsList.appendChild(btn);
+      });
+
+      progressFill.style.width = `${(index / 3) * 100}%`;
+    }
+
+    function handleQuizAnswer(btn, selectedIndex, q) {
+      if (clueCard.classList.contains("show")) return;
+
+      if (selectedIndex === q.correctIndex) {
+        btn.classList.add("correct");
+        quizFeedback.textContent = "¡Exacto! Desbloqueaste una pista.";
+        quizFeedback.className = "feedback-msg ok";
+        sfxCorrect();
+
+        // Desbloquear candado y avanzar barra
+        const lock = document.getElementById(`lock-${currentQuestion}`);
+        lock.classList.add("unlocked");
+        lock.innerHTML = `<span>🔓</span> Pista ${currentQuestion + 1}`;
+        progressFill.style.width = `${((currentQuestion + 1) / 3) * 100}%`;
+
+        clueText.textContent = q.clue;
+        btnNext.textContent = currentQuestion < 2 ? "Siguiente pregunta" : "Ir a la última prueba";
+        clueCard.classList.add("show");
+      } else {
+        btn.classList.remove("wrong");
+        void btn.offsetWidth; // Reiniciar animación shake
+        btn.classList.add("wrong");
+        quizFeedback.textContent = "Casi, Benja… ¡Probá con otra opción!";
+        quizFeedback.className = "feedback-msg";
+        sfxWrong();
+      }
+    }
+
+    btnNext.addEventListener("click", () => {
+      if (currentQuestion < QUESTIONS.length - 1) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      } else {
+        renderFinalTest();
+        showScreen(screens.finalTest);
+      }
+    });
+
+    /* =========================
+       LÓGICA DE LA ÚLTIMA PRUEBA
+    ========================= */
+    const finalOptionsList = document.getElementById("final-options-list");
+    const finalFeedback = document.getElementById("final-feedback");
+    const finalSuccessCard = document.getElementById("final-success-card");
+
+    function renderFinalTest() {
+      finalFeedback.textContent = "";
+      finalSuccessCard.classList.remove("show");
+      finalOptionsList.innerHTML = "";
+
+      FINAL_QUESTION.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => {
+          if (finalSuccessCard.classList.contains("show")) return;
+          if (i === FINAL_QUESTION.correctIndex) {
+            btn.classList.add("correct");
+            finalFeedback.textContent = "¡Correcto!";
+            finalFeedback.className = "feedback-msg ok";
+            sfxCorrect();
+            finalSuccessCard.classList.add("show");
+          } else {
+            btn.classList.remove("wrong");
+            void btn.offsetWidth;
+            btn.classList.add("wrong");
+            const msg = FINAL_QUESTION.wrongMessages[Math.floor(Math.random() * FINAL_QUESTION.wrongMessages.length)];
+            finalFeedback.textContent = msg;
+            finalFeedback.className = "feedback-msg";
+            sfxWrong();
+          }
+        });
+        finalOptionsList.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btn-go-reveal").addEventListener("click", () => {
+      showScreen(screens.reveal);
+    });
+
+    /* =========================
+       SECUENCIA DE LA GRAN REVELACIÓN
+    ========================= */
+    const preRevealUI = document.getElementById("pre-reveal-ui");
+    const revealCard = document.getElementById("reveal-card");
+    const btnLights = document.getElementById("btn-turn-on-lights");
+    let revealTriggered = false;
+
+    btnLights.addEventListener("click", () => {
+      if (revealTriggered) return;
+      revealTriggered = true;
+      initAudio();
+
+      preRevealUI.classList.add("hide");
+
+      // 1. Encender reflectores uno por uno (~2.5s total)
+      const lamps = [1, 2, 3, 4];
+      lamps.forEach((n, idx) => {
+        setTimeout(() => {
+          document.getElementById(`lamp-${n}`).classList.add("on");
+          document.getElementById(`beam-${n}`).classList.add("on");
+          sfxLightSwitch();
+        }, idx * 320);
+      });
+
+      // 2. Iluminar tribunas en azul y oro
+      setTimeout(() => {
+        screens.reveal.classList.add("lights-on");
+        sfxEpicChord();
+      }, 1350);
+
+      // 3. Lanzar confeti azul y oro
+      setTimeout(() => {
+        launchConfetti();
+      }, 1500);
+
+      // 4. Mostrar tarjeta final
+      setTimeout(() => {
+        revealCard.classList.add("show");
+      }, 2150);
+    });
+
+    /* =========================
+       INICIAR & REINICIAR
+    ========================= */
+    document.getElementById("btn-start").addEventListener("click", () => {
+      initAudio();
+      playTone(440, "triangle", 0.18, 0.06);
+      currentQuestion = 0;
+      renderQuestion(0);
+      showScreen(screens.quiz);
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      revealTriggered = false;
+      currentQuestion = 0;
+      screens.reveal.classList.remove("lights-on");
+      preRevealUI.classList.remove("hide");
+      revealCard.classList.remove("show");
+      [1, 2, 3, 4].forEach((n) => {
+        document.getElementById(`lamp-${n}`).classList.remove("on");
+        document.getElementById(`beam-${n}`).classList.remove("on");
+      });
+      [0, 1, 2].forEach((i) => {
+        const lock = document.getElementById(`lock-${i}`);
+        lock.classList.remove("unlocked");
+        lock.innerHTML = `<span>🔒</span> Pista ${i + 1}`;
+      });
+      progressFill.style.width = "0%";
+      showScreen(screens.welcome);
+    });
+
+    /* =========================
+       PARTÍCULAS DORADAS SUTILES
+    ========================= */
+    const pCanvas = document.getElementById("particles-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvases() {
+      const rect = document.querySelector(".app-shell").getBoundingClientRect();
+      pCanvas.width = rect.width;
+      pCanvas.height = rect.height;
+      cCanvas.width = rect.width;
+      cCanvas.height = rect.height;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 34 }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: Math.random() * 1.9 + 0.6,
+        vy: Math.random() * 0.35 + 0.12,
+        vx: (Math.random() - 0.5) * 0.18,
+        alpha: Math.random() * 0.55 + 0.18
+      }));
+    }
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      particles.forEach((p) => {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = pCanvas.height + 10;
+          p.x = Math.random() * pCanvas.width;
+        }
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(255, 215, 0, ${p.alpha})`;
+        pCtx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    /* =========================
+       CONFETI AZUL Y ORO (PURO JS)
+    ========================= */
+    const cCanvas = document.getElementById("confetti-canvas");
+    const cCtx = cCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiActive = false;
+
+    function launchConfetti() {
+      const colors = ["#FFD700", "#F5B800", "#003DA5", "#0066FF", "#FFFFFF"];
+      confettiPieces = Array.from({ length: 120 }, () => ({
+        x: cCanvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: cCanvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 9,
+        vy: Math.random() * -8 - 2,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        gravity: 0.16,
+        alpha: 1
+      }));
+      if (!confettiActive) {
+        confettiActive = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      let alive = false;
+      confettiPieces.forEach((c) => {
+        c.vy += c.gravity;
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        if (c.y > cCanvas.height * 0.85) c.alpha -= 0.025;
+        if (c.alpha > 0) {
+          alive = true;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(c.alpha, 0);
+          cCtx.translate(c.x, c.y);
+          cCtx.rotate(c.rot);
+          cCtx.fillStyle = c.color;
+          cCtx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+          cCtx.restore();
+        }
+      });
+      if (alive) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiActive = false;
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+    window.addEventListener("load", () => {
+      resizeCanvases();
+      initParticles();
+      animateParticles();
+    });
+  </script>
+</body>
+</html>
