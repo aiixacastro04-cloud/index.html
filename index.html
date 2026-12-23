@@ -65,8 +65,6 @@
       border-radius: 999px;
     }
 
-    .controls { display: flex; gap: 8px; }
-
     .sound-btn {
       background: transparent;
       color: var(--muted);
@@ -100,11 +98,31 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    h1 { font-size: 25px; line-height: 1.22; margin-bottom: 12px; color: #fff; }
-    h2 { font-size: 20px; line-height: 1.3; margin-bottom: 14px; }
-    p { color: var(--muted); line-height: 1.55; margin-bottom: 16px; font-size: 15px; }
+    h1 {
+      font-size: 25px;
+      line-height: 1.22;
+      margin-bottom: 12px;
+      color: #fff;
+    }
 
-    .opciones { display: grid; gap: 10px; margin-bottom: 14px; }
+    h2 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    .opciones {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
     .opcion {
       width: 100%;
@@ -125,10 +143,22 @@
       transform: translateY(-1px);
     }
 
-    .opcion.ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.18); }
-    .opcion.error { border-color: var(--error); background: rgba(239, 68, 68, 0.18); }
+    .opcion.ok {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.18);
+    }
 
-    .feedback { min-height: 22px; font-size: 14px; margin-bottom: 14px; font-weight: 600; }
+    .opcion.error {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .feedback {
+      min-height: 22px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
 
     .pistas {
       margin-top: 16px;
@@ -182,18 +212,54 @@
       overflow: hidden;
     }
 
-    .estadio-svg { width: 100%; height: auto; display: block; }
-    .luz-haz { opacity: 0; transition: opacity 1.1s ease; }
-    .tribuna-grupo { opacity: 0.12; filter: brightness(0.35); transition: opacity 1.2s ease, filter 1.2s ease; }
+    .estadio-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .luz-haz {
+      opacity: 0;
+      transition: opacity 1.1s ease;
+    }
+
+    .tribuna-grupo {
+      opacity: 0.12;
+      filter: brightness(0.35);
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
     .encendido .luz-haz { opacity: 0.85; }
     .encendido .tribuna-grupo { opacity: 1; filter: brightness(1.12); }
 
-    .revelacion-msg { display: none; text-align: center; animation: fadeIn 0.8s ease; }
-    .encendido .revelacion-msg { display: block; }
-    .revelacion-msg h2 { color: var(--oro-claro); font-size: 22px; margin-bottom: 12px; }
-    .revelacion-msg p { color: #fff; white-space: pre-line; font-size: 15px; }
+    .revelacion-msg {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
 
-    #confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+    .encendido .revelacion-msg { display: block; }
+
+    .revelacion-msg h2 {
+      color: var(--oro-claro);
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .revelacion-msg p {
+      color: #fff;
+      white-space: pre-line;
+      font-size: 15px;
+    }
+
+    #confeti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
   </style>
 </head>
 <body>
@@ -202,20 +268,19 @@
   <main class="app" id="app">
     <div class="topbar">
       <span class="badge" id="badge">Azul y Oro</span>
-      <div class="controls">
-        <button class="sound-btn" id="canchaBtn" type="button">Tribuna: OFF</button>
-        <button class="sound-btn" id="soundBtn" type="button">SFX: ON</button>
-      </div>
+      <button class="sound-btn" id="soundBtn" type="button">Sonido: ON</button>
     </div>
 
     <div class="progreso"><div id="barra"></div></div>
 
+    <!-- 1. Bienvenida -->
     <section class="screen active" id="screen-bienvenida">
       <h1>Benja, tenemos algo pendiente…</h1>
-      <p>Subimos la vara: 3 preguntas con historia y una final para hincha de verdad. Respondé bien para ir destrabando las pistas.</p>
+      <p>Pero antes de descubrirlo, vas a tener que demostrar cuánto sabés. Respondé bien y se van a ir destrabando las pistas.</p>
       <button class="btn" id="btnComenzar" type="button">Empezar el desafío</button>
     </section>
 
+    <!-- 2. Trivia -->
     <section class="screen" id="screen-trivia">
       <h2 id="preguntaTexto"></h2>
       <div class="opciones" id="opciones"></div>
@@ -227,12 +292,14 @@
       </div>
     </section>
 
+    <!-- 3. Última prueba -->
     <section class="screen" id="screen-final-intro">
       <h1>Bueno, Benja…</h1>
-      <p>Pasaste el filtro. La última prueba es de archivo pesado: si la sacás, se encienden las luces.</p>
+      <p>Llegó el momento de demostrar qué tan Xeneize sos. Esta es la última prueba.</p>
       <button class="btn" id="btnUltimaPrueba" type="button">Ir a la última prueba</button>
     </section>
 
+    <!-- 4. Revelación -->
     <section class="screen" id="screen-revelacion">
       <div class="estadio-wrap" id="estadioBox">
         <svg class="estadio-svg" viewBox="0 0 400 220" aria-label="La Bombonera">
@@ -242,16 +309,23 @@
               <stop offset="100%" stop-color="#f2b705" stop-opacity="0" />
             </linearGradient>
           </defs>
+
+          <!-- Haces de luces -->
           <polygon class="luz-haz" points="40,18 110,18 175,185 10,185" fill="url(#haz)" />
           <polygon class="luz-haz" points="165,12 235,12 285,185 115,185" fill="url(#haz)" />
           <polygon class="luz-haz" points="290,18 360,18 390,185 225,185" fill="url(#haz)" />
+
+          <!-- Torres de iluminación -->
           <rect x="35" y="10" width="80" height="14" rx="4" fill="#ffe066" class="luz-haz" />
           <rect x="160" y="6" width="80" height="14" rx="4" fill="#ffe066" class="luz-haz" />
           <rect x="285" y="10" width="80" height="14" rx="4" fill="#ffe066" class="luz-haz" />
+
+          <!-- Tribuna en 3 bandejas -->
           <g class="tribuna-grupo">
             <path d="M24 72 Q200 44 376 72 L364 106 Q200 80 36 106 Z" fill="#0d2c6e" stroke="#f2b705" stroke-width="2" />
             <path d="M38 112 Q200 88 362 112 L350 144 Q200 122 50 144 Z" fill="#f2b705" />
             <path d="M52 150 Q200 130 348 150 L338 180 Q200 164 62 180 Z" fill="#0b2458" stroke="#ffe066" stroke-width="1.5" />
+            <!-- Césped -->
             <rect x="75" y="180" width="250" height="28" rx="6" fill="#15803d" />
             <rect x="155" y="186" width="90" height="16" fill="none" stroke="#dcfce7" stroke-width="1.5" opacity="0.7" />
           </g>
@@ -272,64 +346,44 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
   </main>
 
   <script>
-    const AUDIO_CANCHA_URL = "";
-
     const PREGUNTAS = [
       {
         titulo: "Pregunta 1 de 3",
-        pregunta: "¿En qué año se inauguró oficialmente La Bombonera y quién era el presidente del club en ese momento?",
-        opciones: [
-          "1938 — Camilo Cichero",
-          "1940 — Camilo Cichero",
-          "1940 — Alberto J. Armando",
-          "1942 — Pedro Pompilio"
-        ],
+        pregunta: "¿Cuáles son los colores de Boca?",
+        opciones: ["Rojo y blanco", "Azul y oro", "Azul y celeste", "Negro y dorado"],
         correcta: 1,
-        pista: "Pista 1: No es el barrio que ya sabés; el regalo se mide en metros de tribuna y décadas de historia."
+        pista: "Pista 1: No es un cuadro cualquiera… es el azul y oro más famoso del país."
       },
       {
         titulo: "Pregunta 2 de 3",
-        pregunta: "¿Cuál fue el primer título internacional oficial que ganó Boca en su historia?",
-        opciones: [
-          "Copa Libertadores 1977",
-          "Supercopa Sudamericana 1989",
-          "Copa Intercontinental 1977",
-          "Copa Master 1992"
-        ],
-        correcta: 1,
-        pista: "Pista 2: Antes de levantar la primera Intercontinental en Karlsruhe, ya había gritado campeón fuera del país."
+        pregunta: "¿En qué barrio de Buenos Aires está su estadio?",
+        opciones: ["Palermo", "San Telmo", "La Boca", "Barracas"],
+        correcta: 2,
+        pista: "Pista 2: Queda en el corazón del barrio que le da nombre, donde late el conventillo y el fútbol."
       },
       {
         titulo: "Pregunta 3 de 3",
-        pregunta: "¿Qué jugador ostenta el récord de más partidos oficiales disputados con la camiseta de Boca?",
-        opciones: [
-          "Juan Román Riquelme",
-          "Hugo Orlando Gatti",
-          "Roberto Mouzo",
-          "Sebastián Battaglia"
-        ],
+        pregunta: "¿Cómo se conoce popularmente al estadio de Boca?",
+        opciones: ["El Monumental", "El Cilindro", "La Bombonera", "El Bosque"],
         correcta: 2,
-        pista: "Pista 3: El destino no es una tele ni un streaming: es Brandsen 805."
+        pista: "Pista 3: Un templo que tiembla cuando el partido se pone lindo."
       },
       {
         titulo: "Última prueba",
-        pregunta: "En la final de la Copa Intercontinental 2000 ante Real Madrid en Tokio, ¿quién asistió a Martín Palermo en el segundo gol y en qué minuto cayó?",
+        pregunta: "¿Qué significa que el estadio 'tiemble' cuando juega Boca?",
         opciones: [
-          "Juan Román Riquelme — minuto 5",
-          "Guillermo Barros Schelotto — minuto 6",
-          "Marcelo Delgado — minuto 12",
-          "Sebastián Battaglia — minuto 6"
+          "Que el piso tiene resortes ocultos",
+          "El empuje histórico de su gente en las tres bandejas",
+          "Que se hace solo en los amistosos",
+          "Un apodo del VAR"
         ],
         correcta: 1,
-        pista: "Aprobado con honores: ya tenés pase libre a la revelación."
+        pista: "Listo: pasaste todas las pruebas."
       }
     ];
 
     let indice = 0;
-    let sfxActivo = true;
-    let tribunaActiva = false;
-    let bomboTimer = null;
-    let audioEl = null;
+    let sonidoActivo = true;
     const pistas = [];
 
     const $ = (id) => document.getElementById(id);
@@ -345,24 +399,16 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
       screens[nombre].classList.add("active");
     }
 
-    function getAudioCtx() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!window._bocaAudioCtx) window._bocaAudioCtx = new AudioCtx();
-      if (window._bocaAudioCtx.state === "suspended") window._bocaAudioCtx.resume();
-      return window.__bocaAudioCtx;
-    }
-
-    function tocarNota(freq, duracion = 0.16, tipo = "triangle", vol = 0.12) {
-      if (!sfxActivo) return;
+    function tocarNota(freq, duracion = 0.16, tipo = "triangle") {
+      if (!sonidoActivo) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = tipo;
         osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracion);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -371,70 +417,9 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
       } catch (_) {}
     }
 
-    function iniciarSintetizadorTribuna() {
-      detenerSintetizadorTribuna();
-      const patron = [
-        { t: 0, tipo: "bombo" },
-        { t: 320, freq: 220, dur: 0.24 },
-        { t: 640, tipo: "bombo" },
-        { t: 960, freq: 261.63, dur: 0.24 },
-        { t: 1280, tipo: "bombo" },
-        { t: 1600, freq: 293.66, dur: 0.28 },
-        { t: 1960, freq: 261.63, dur: 0.35 }
-      ];
-
-      const ciclo = () => {
-        if (!tribunaActiva) return;
-        patron.forEach((n) => {
-          setTimeout(() => {
-            if (!tribunaActiva) return;
-            if (n.tipo === "bombo") {
-              tocarNota(72, 0.22, "sine", 0.22);
-            } else {
-              tocarNota(n.freq, n.dur, "sawtooth", 0.045);
-            }
-          }, n.t);
-        });
-      };
-
-      ciclo();
-      bomboTimer = setInterval(ciclo, 2400);
+    function actualizarProgreso(pct) {
+      $("barra").style.width = pct + "%";
     }
-
-    function detenerSintetizadorTribuna() {
-      if (bomboTimer) {
-        clearInterval(bomboTimer);
-        bomboTimer = null;
-      }
-    }
-
-    function toggleTribuna(forzarEstado) {
-      tribunaActiva = typeof forzarEstado === "boolean" ? forzarEstado : !tribunaActiva;
-      $("canchaBtn").textContent = tribunaActiva ? "Tribuna: ON" : "Tribuna: OFF";
-
-      if (!tribunaActiva) {
-        if (audioEl) audioEl.pause();
-        detenerSintetizadorTribuna();
-        return;
-      }
-
-      if (AUDIO_CANCHA_URL) {
-        if (!audioEl) {
-          audioEl = new Audio(AUDIO_CANCHA_URL);
-          audioEl.loop = true;
-          audioEl.volume = 0.65;
-          audioEl.addEventListener("error", () => {
-            audioEl = null;
-            iniciarSintetizadorTribuna();
-          });
-        }
-        audioEl.play().catch(() => iniciarSintetizadorTribuna());
-      } else {
-        iniciarSintetizadorTribuna();
-      }
-    }
-
-    function actualizarProgreso(pct) { $("barra").style.width = pct + "%"; }
 
     function renderPregunta() {
       const q = PREGUNTAS[indice];
@@ -458,7 +443,7 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
         $("pistasLista").innerHTML = pistas.map((p) => <div class="pista-item">${p}</div>).join("");
       }
 
-      actualizarProgreso((indice / PREGUNTAS.length) * 80);
+      actualizarProgreso(((indice) / PREGUNTAS.length) * 80);
     }
 
     function responder(elegida, btn) {
@@ -473,12 +458,14 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
         tocarNota(587.33, 0.14);
         setTimeout(() => tocarNota(880, 0.22), 110);
 
-        if (indice < 3 && !pistas.includes(q.pista)) pistas.push(q.pista);
+        if (indice < 3 && !pistas.includes(q.pista)) {
+          pistas.push(q.pista);
+        }
         $("btnSiguiente").hidden = false;
       } else {
         btn.classList.add("error");
         $("feedback").style.color = "#f87171";
-        $("feedback").textContent = "No era esa… volvé a pensarlo.";
+        $("feedback").textContent = "Casi… probá de nuevo.";
         tocarNota(220, 0.18, "sawtooth");
       }
     }
@@ -523,10 +510,9 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
       tick();
     }
 
-    $("canchaBtn").addEventListener("click", () => toggleTribuna());
     $("soundBtn").addEventListener("click", () => {
-      sfxActivo = !sfxActivo;
-      $("soundBtn").textContent = sfxActivo ? "SFX: ON" : "SFX: OFF";
+      sonidoActivo = !sonidoActivo;
+      $("soundBtn").textContent = sonidoActivo ? "Sonido: ON" : "Sonido: OFF";
     });
 
     $("btnComenzar").addEventListener("click", () => {
@@ -560,7 +546,6 @@ La emoción corre por mi cuenta; cantar afinado no te lo puedo prometer. 😂�
       $("screen-revelacion").classList.add("encendido");
       $("btnEncender").hidden = true;
       actualizarProgreso(100);
-      toggleTribuna(true);
       tocarNota(440, 0.2);
       setTimeout(() => tocarNota(554.37, 0.2), 140);
       setTimeout(() => tocarNota(659.25, 0.35), 280);
